@@ -30,8 +30,12 @@
  },
  "fields": {
   "steps": 7,
+  "rhr": 7,
   "stress_avg": 7,
   "body_battery_high": 7,
+  "body_battery_low": 7,
+  "calories": 7,
+  "intensity_minutes": 7,
   "hrv_last_night": 7,
   "sleep_h": 7,
   "deep_h": 7,
@@ -349,5 +353,5 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-16T23:02:24Z"
+ "pulled_at_utc": "2026-12-16T23:04:27Z"
 }
