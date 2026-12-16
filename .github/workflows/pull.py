@@ -1,124 +1,209 @@
 #!/usr/bin/env python3
-"""Life OS Garmin relay — with one-time MFA handling and encrypted token storage."""
-import json, os, re, sys, time, datetime, pathlib, subprocess
-from cryptography.fernet import Fernet
-from garminconnect import Garmin
+"""Life OS Garmin relay — Garmin Connect Personal API (API key, no password or MFA).
 
-TOKEN_DIR = os.path.expanduser("~/.garmin_tokens")
-TOK_ENC = pathlib.Path("data/garmin_tokens.enc")
+Exchanges the Personal API key (secret GARMIN_API_KEY) for a 24-hour bearer
+token on every run, pulls the last DAYS days, and writes data/latest.json.enc
+in the same shape as before so the Drive mirror and The Daily You keep working.
+
+It also writes data/coverage.json: for each source, whether the call worked and
+which output fields came back. It holds field names and counts only, never
+values, so it is safe to keep unencrypted and makes gaps easy to spot.
+"""
+import datetime, json, os, pathlib, sys
+import requests
+from cryptography.fernet import Fernet
+
+BASE = os.environ.get("GARMIN_PERSONAL_API_BASE_URL", "https://personal.connectapi.garmin.com")
+TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token"
 DAYS = 7
+TIMEOUT = 30
 FERNET = Fernet(os.environ["ENC_KEY"].encode())
 
-def save_tokens():
-    d = {p.name: p.read_text() for p in pathlib.Path(TOKEN_DIR).iterdir() if p.is_file()}
-    TOK_ENC.parent.mkdir(exist_ok=True)
-    TOK_ENC.write_bytes(FERNET.encrypt(json.dumps(d).encode()))
-    print("tokens saved (encrypted) to repo")
+coverage = {"sources": {}, "fields": {}}
 
-def load_tokens():
-    if not TOK_ENC.exists():
-        return False
-    d = json.loads(FERNET.decrypt(TOK_ENC.read_bytes()))
-    pathlib.Path(TOKEN_DIR).mkdir(parents=True, exist_ok=True)
-    for name, text in d.items():
-        (pathlib.Path(TOKEN_DIR) / name).write_text(text)
-    return True
 
-def wait_for_mfa_code(timeout=600):
-    print("MFA required. Garmin just emailed you a code.")
-    print("On GitHub: Code tab -> Add file -> Create new file -> name it  mfa.txt")
-    print("-> paste the code -> Commit. I'll check every 15 seconds for 10 minutes.")
-    t0 = time.time()
-    while time.time() - t0 < timeout:
-        subprocess.run(["git", "pull", "-q"], check=False)
-        p = pathlib.Path("mfa.txt")
-        if p.exists():
-            m = re.search(r"\d{4,8}", p.read_text())
-            if m:
-                print("code received")
-                return m.group(0)
-        time.sleep(15)
-    sys.exit("No MFA code appeared within 10 minutes — run the workflow again.")
+def get_token():
+    key = (os.environ.get("GARMIN_API_KEY") or "").strip()
+    if not key:
+        sys.exit("GARMIN_API_KEY secret is missing.")
+    r = requests.post(BASE + TOKEN_PATH, timeout=TIMEOUT,
+                      headers={"Accept": "*/*", "Authorization": f"ApiKey {key}"})
+    if not r.ok:
+        sys.exit(f"Token request failed: HTTP {r.status_code}. If 401/403, the key may "
+                 "have expired or been deleted: create a new one on Garmin Connect "
+                 "(Settings > Personal API Key) and update the GARMIN_API_KEY secret.")
+    print("login: personal API key -> bearer token")
+    return r.text.strip()
 
-def login():
-    if load_tokens():
+
+class Client:
+    def __init__(self, token):
+        self.s = requests.Session()
+        self.s.headers.update({"Accept": "application/json", "Authorization": f"Bearer {token}"})
+
+    def get(self, name, path, params=None):
         try:
-            api = Garmin()
-            api.login(TOKEN_DIR)
-            print("login: saved token")
-            return api
+            r = self.s.get(BASE + path, params=params, timeout=TIMEOUT)
+            coverage["sources"].setdefault(name, []).append(r.status_code)
+            if r.status_code == 204 or not r.content:
+                return None
+            r.raise_for_status()
+            return r.json()
         except Exception as e:
-            print("token login failed:", type(e).__name__)
-    api = Garmin(os.environ["GARMIN_EMAIL"], os.environ["GARMIN_PASSWORD"],
-                 return_on_mfa=True)
-    r1, r2 = api.login()
-    if r1 == "needs_mfa":
-        api.resume_login(r2, wait_for_mfa_code())
-    pathlib.Path(TOKEN_DIR).mkdir(parents=True, exist_ok=True)
-    api.client.dump(TOKEN_DIR)
-    save_tokens()
-    pathlib.Path("mfa.txt").unlink(missing_ok=True)
-    print("login: password + MFA (token stored for future runs)")
-    return api
+            coverage["sources"].setdefault(name, []).append(type(e).__name__)
+            print(f"{name}: {type(e).__name__} {str(e)[:120]}")
+            return None
+
+
+def find(obj, *keys):
+    """First non-null value for any of keys, searching nested dicts/lists."""
+    if isinstance(obj, dict):
+        for k in keys:
+            if obj.get(k) is not None:
+                return obj[k]
+        for v in obj.values():
+            hit = find(v, *keys)
+            if hit is not None:
+                return hit
+    elif isinstance(obj, list):
+        for v in obj:
+            hit = find(v, *keys)
+            if hit is not None:
+                return hit
+    return None
+
+
+def rows(obj):
+    """Unwrap a range response into a list of per-day records."""
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        for k in ("data", "dailySummaries", "summaries", "values", "dailyList", "entries"):
+            if isinstance(obj.get(k), list):
+                return obj[k]
+        lists = [v for v in obj.values() if isinstance(v, list) and v and isinstance(v[0], dict)]
+        if len(lists) == 1:
+            return lists[0]
+        return [obj]
+    return []
+
+
+def date_of(rec):
+    v = find(rec, "calendarDate", "date", "summaryDate", "startDate")
+    return str(v)[:10] if v else None
+
+
+def by_date(obj):
+    out = {}
+    for rec in rows(obj):
+        d = date_of(rec)
+        if d:
+            out[d] = rec
+    return out
+
 
 def num(v):
     if isinstance(v, dict):
         v = v.get("qty") or v.get("value")
     return v
 
+
 def main():
-    api = login()
+    api = Client(get_token())
     today = datetime.date.today()
-    out = {"pulled_at_utc": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z",
+    start = today - datetime.timedelta(days=DAYS - 1)
+    s_iso, e_iso = start.isoformat(), today.isoformat()
+
+    summaries = by_date(api.get("daily_summaries", "/usersummary-service/v2/dailysummaries",
+                                {"startDate": s_iso, "endDate": e_iso}))
+    battery = by_date(api.get("body_battery", "/wellness-service/wellness/bodyBattery/reports/daily",
+                              {"startDate": s_iso, "endDate": e_iso}))
+    stress = by_date(api.get("stress", f"/usersummary-service/stats/stress/daily/{s_iso}/{e_iso}"))
+    steps = by_date(api.get("steps", f"/usersummary-service/stats/steps/daily/{s_iso}/{e_iso}"))
+    hrv = by_date(api.get("hrv", f"/hrv-service/hrv/daily/{s_iso}/{e_iso}"))
+
+    out = {"pulled_at_utc": datetime.datetime.now(datetime.timezone.utc)
+                                    .strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "source": "garmin-personal-api",
            "days": {}, "activities": []}
+
     for i in range(DAYS):
         ds = (today - datetime.timedelta(days=i)).isoformat()
-        day = {}
-        try:
-            st = api.get_stats(ds) or {}
-            day.update({
-                "steps": st.get("totalSteps"),
-                "rhr": st.get("restingHeartRate"),
-                "stress_avg": st.get("averageStressLevel"),
-                "body_battery_high": st.get("bodyBatteryHighestValue"),
-                "body_battery_low": st.get("bodyBatteryLowestValue"),
-                "calories": st.get("totalKilocalories"),
-                "intensity_minutes": (st.get("moderateIntensityMinutes") or 0)
-                                     + 2 * (st.get("vigorousIntensityMinutes") or 0),
-            })
-        except Exception as e:
-            day["stats_err"] = str(e)[:120]
-        try:
-            s = api.get_sleep_data(ds) or {}
-            dto = s.get("dailySleepDTO") or {}
-            secs = dto.get("sleepTimeSeconds")
-            if secs:
-                day["sleep_h"] = round(secs / 3600, 2)
-                day["deep_h"] = round((dto.get("deepSleepSeconds") or 0) / 3600, 2)
-                day["rem_h"] = round((dto.get("remSleepSeconds") or 0) / 3600, 2)
-                day["awake_h"] = round((dto.get("awakeSleepSeconds") or 0) / 3600, 2)
-                day["sleep_score"] = ((dto.get("sleepScores") or {}).get("overall") or {}).get("value")
-        except Exception as e:
-            day["sleep_err"] = str(e)[:120]
+        sm, bb, sr, sp, hv = (summaries.get(ds, {}), battery.get(ds, {}), stress.get(ds, {}),
+                              steps.get(ds, {}), hrv.get(ds, {}))
+        mod = find(sm, "moderateIntensityMinutes")
+        vig = find(sm, "vigorousIntensityMinutes")
+        day = {
+            "steps": find(sm, "totalSteps") or find(sp, "totalSteps", "steps", "value"),
+            "rhr": find(sm, "restingHeartRate", "restingHeartRateValue"),
+            "stress_avg": find(sm, "averageStressLevel") or find(sr, "overallStressLevel",
+                                                              "averageStressLevel", "value"),
+            "body_battery_high": find(sm, "bodyBatteryHighestValue") or find(bb, "bodyBatteryHighestValue",
+                                                                             "highestValue", "charged"),
+            "body_battery_low": find(sm, "bodyBatteryLowestValue") or find(bb, "bodyBatteryLowestValue",
+                                                                           "lowestValue"),
+            "calories": find(sm, "totalKilocalories"),
+            "intensity_minutes": ((mod or 0) + 2 * (vig or 0)) if (mod is not None or vig is not None) else None,
+            "hrv_last_night": find(hv, "lastNightAvg", "lastNight", "hrvValue"),
+        }
+        sl = api.get("sleep", "/sleep-service/sleep/dailySleep", {"date": ds}) or {}
+        dto = sl.get("dailySleepDTO", sl) if isinstance(sl, dict) else {}
+        secs = find(dto, "sleepTimeSeconds")
+        if secs:
+            day["sleep_h"] = round(secs / 3600, 2)
+            day["deep_h"] = round((find(dto, "deepSleepSeconds") or 0) / 3600, 2)
+            day["rem_h"] = round((find(dto, "remSleepSeconds") or 0) / 3600, 2)
+            day["awake_h"] = round((find(dto, "awakeSleepSeconds") or 0) / 3600, 2)
+            sc = find(dto, "sleepScores")
+            day["sleep_score"] = find(sc, "value") if isinstance(sc, (dict, list)) else find(dto, "overallSleepScore")
+        day = {k: v for k, v in day.items() if v is not None}
         out["days"][ds] = day
-    try:
-        start = (today - datetime.timedelta(days=DAYS)).isoformat()
-        for a in api.get_activities_by_date(start, today.isoformat()) or []:
-            out["activities"].append({
-                "date": (a.get("startTimeLocal") or "")[:10],
-                "type": (a.get("activityType") or {}).get("typeKey"),
-                "name": a.get("activityName"),
-                "duration_min": round((num(a.get("duration")) or 0) / 60, 1),
-                "avg_hr": a.get("averageHR"),
-                "calories": a.get("calories"),
-                "distance_km": round((a.get("distance") or 0) / 1000, 2),
-            })
-    except Exception as e:
-        out["activities_err"] = str(e)[:120]
+        for k in day:
+            coverage["fields"][k] = coverage["fields"].get(k, 0) + 1
+
+    acts = api.get("activities", "/activitylist-service/activities/search/activities",
+                   {"start": 0, "limit": 50, "startDate": (today - datetime.timedelta(days=DAYS)).isoformat(),
+                    "endDate": e_iso})
+    for a in rows(acts):
+        if not isinstance(a, dict):
+            continue
+        out["activities"].append({
+            "date": (a.get("startTimeLocal") or "")[:10],
+            "type": (a.get("activityType") or {}).get("typeKey"),
+            "name": a.get("activityName"),
+            "duration_min": round((num(a.get("duration")) or 0) / 60, 1),
+            "avg_hr": a.get("averageHR"),
+            "calories": a.get("calories"),
+            "distance_km": round((a.get("distance") or 0) / 1000, 2),
+        })
+    coverage["activities"] = len(out["activities"])
+
+    # Field names seen in each raw response, for fixing mappings (no values).
+    def keys(o):
+        r = rows(o)
+        return sorted(r[0].keys())[:80] if r and isinstance(r[0], dict) else []
+    coverage["raw_keys"] = {
+        "daily_summaries": keys(list(summaries.values())),
+        "body_battery": keys(list(battery.values())),
+        "stress": keys(list(stress.values())),
+        "steps": keys(list(steps.values())),
+        "hrv": keys(list(hrv.values())),
+        "sleep_last": sorted(dto.keys())[:80] if isinstance(dto, dict) else [],
+        "activity": keys(acts),
+    }
+
+    if not any(out["days"].values()) and not out["activities"]:
+        print(json.dumps(coverage, indent=1))
+        sys.exit("No data came back from Garmin; keeping the previous latest.json.enc.")
+
     data = pathlib.Path("data"); data.mkdir(exist_ok=True)
     (data / "latest.json.enc").write_bytes(FERNET.encrypt(json.dumps(out).encode()))
     (data / "last_updated.txt").write_text(out["pulled_at_utc"] + "\n")
+    coverage["pulled_at_utc"] = out["pulled_at_utc"]
+    (data / "coverage.json").write_text(json.dumps(coverage, indent=1) + "\n")
+    print(json.dumps(coverage, indent=1))
     print(f"wrote data/latest.json.enc — {len(out['days'])} days, {len(out['activities'])} activities")
+
 
 if __name__ == "__main__":
     main()

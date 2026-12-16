@@ -5,6 +5,11 @@ on:
     - cron: '0 14 * * *'
     - cron: '0 2 * * *'
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pull.py'
+      - '.github/workflows/garmin.yml'
 
 permissions:
   contents: write
@@ -23,21 +28,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Restore Garmin login token
-        uses: actions/cache@v4
-        with:
-          path: ~/.garmin_tokens
-          key: garmin-tokens-${{ github.run_id }}
-          restore-keys: |
-            garmin-tokens-
-
       - name: Install deps
-        run: pip install --quiet garminconnect cryptography
+        run: pip install --quiet requests cryptography
 
-      - name: Pull from Garmin Connect
+      - name: Pull from Garmin Personal API
         env:
-          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
-          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
           ENC_KEY: ${{ secrets.ENC_KEY }}
         run: python .github/workflows/pull.py
 
