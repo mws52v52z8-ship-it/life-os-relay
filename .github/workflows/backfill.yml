@@ -1,0 +1,43 @@
+name: Garmin history backfill
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/backfill.py'
+      - '.github/workflows/backfill.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garmin-pull
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: pip install --quiet requests cryptography fitdecode
+      - name: Backfill a chunk
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          ENC_KEY: ${{ secrets.ENC_KEY }}
+        run: python .github/workflows/backfill.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "life-os-bot"
+          git config user.email "life-os-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "history backfill"
+          git pull --rebase -q || true
+          git push
