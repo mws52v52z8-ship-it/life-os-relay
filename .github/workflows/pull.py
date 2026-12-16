@@ -102,6 +102,19 @@ def by_date(obj):
     return out
 
 
+def at(obj, *path):
+    """Value at an exact nested path, or None."""
+    for k in path:
+        if not isinstance(obj, dict):
+            return None
+        obj = obj.get(k)
+    return obj
+
+
+def first(*vals):
+    return next((v for v in vals if v is not None), None)
+
+
 def num(v):
     if isinstance(v, dict):
         v = v.get("qty") or v.get("value")
@@ -131,20 +144,18 @@ def main():
         ds = (today - datetime.timedelta(days=i)).isoformat()
         sm, bb, sr, sp, hv = (summaries.get(ds, {}), battery.get(ds, {}), stress.get(ds, {}),
                               steps.get(ds, {}), hrv.get(ds, {}))
-        mod = find(sm, "moderateIntensityMinutes")
-        vig = find(sm, "vigorousIntensityMinutes")
+        mod = at(sm, "intensityMinutes", "moderate")
+        vig = at(sm, "intensityMinutes", "vigorous")
         day = {
-            "steps": find(sm, "totalSteps") or find(sp, "totalSteps", "steps", "value"),
-            "rhr": find(sm, "restingHeartRate", "restingHeartRateValue"),
-            "stress_avg": find(sm, "averageStressLevel") or find(sr, "overallStressLevel",
-                                                              "averageStressLevel", "value"),
-            "body_battery_high": find(sm, "bodyBatteryHighestValue") or find(bb, "bodyBatteryHighestValue",
-                                                                             "highestValue", "charged"),
-            "body_battery_low": find(sm, "bodyBatteryLowestValue") or find(bb, "bodyBatteryLowestValue",
-                                                                           "lowestValue"),
-            "calories": find(sm, "totalKilocalories"),
+            "steps": first(at(sm, "movement", "steps", "value"), find(sp, "totalSteps")),
+            "rhr": at(sm, "heartRate", "restingValue"),
+            "stress_avg": first(at(sm, "stress", "avgLevel"),
+                                at(sr, "values", "overallStressLevel")),
+            "body_battery_high": at(sm, "bodyBattery", "maxValue"),
+            "body_battery_low": at(sm, "bodyBattery", "minValue"),
+            "calories": at(sm, "calories", "burnedTotal"),
             "intensity_minutes": ((mod or 0) + 2 * (vig or 0)) if (mod is not None or vig is not None) else None,
-            "hrv_last_night": find(hv, "lastNightAvg", "lastNight", "hrvValue"),
+            "hrv_last_night": hv.get("lastNightAvg"),
         }
         sl = api.get("sleep", "/sleep-service/sleep/dailySleep", {"date": ds}) or {}
         dto = sl.get("dailySleepDTO", sl) if isinstance(sl, dict) else {}
@@ -154,8 +165,8 @@ def main():
             day["deep_h"] = round((find(dto, "deepSleepSeconds") or 0) / 3600, 2)
             day["rem_h"] = round((find(dto, "remSleepSeconds") or 0) / 3600, 2)
             day["awake_h"] = round((find(dto, "awakeSleepSeconds") or 0) / 3600, 2)
-            sc = find(dto, "sleepScores")
-            day["sleep_score"] = find(sc, "value") if isinstance(sc, (dict, list)) else find(dto, "overallSleepScore")
+            day["sleep_score"] = first(at(dto, "sleepScores", "overall", "value"),
+                                       dto.get("overallSleepScore"))
         day = {k: v for k, v in day.items() if v is not None}
         out["days"][ds] = day
         for k in day:
