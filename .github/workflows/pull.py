@@ -9,7 +9,7 @@ It also writes data/coverage.json: for each source, whether the call worked and
 which output fields came back. It holds field names and counts only, never
 values, so it is safe to keep unencrypted and makes gaps easy to spot.
 """
-import datetime, json, os, pathlib, sys
+import datetime, hashlib, io, json, os, pathlib, sys, zipfile
 import requests
 from cryptography.fernet import Fernet
 
@@ -233,11 +233,39 @@ def main():
     (data / "coverage.json").write_text(json.dumps(coverage, indent=1) + "\n")
 
 
+INDEX_PATH = pathlib.Path("data/raw/index.json")
+_index = json.loads(INDEX_PATH.read_text()) if INDEX_PATH.exists() else {}
+
+
 def save_enc(path, obj_or_bytes):
+    """Encrypt and write, but skip unchanged content so git history doesn't bloat."""
+    raw = obj_or_bytes if isinstance(obj_or_bytes, bytes) else json.dumps(obj_or_bytes, sort_keys=True).encode()
+    digest = hashlib.sha256(raw).hexdigest()
+    if path.exists() and _index.get(str(path)) == digest:
+        return 0
     path.parent.mkdir(parents=True, exist_ok=True)
-    raw = obj_or_bytes if isinstance(obj_or_bytes, bytes) else json.dumps(obj_or_bytes).encode()
     path.write_bytes(FERNET.encrypt(raw))
+    _index[str(path)] = digest
+    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    INDEX_PATH.write_text(json.dumps(_index, indent=0, sort_keys=True) + "\n")
     return len(raw)
+
+
+def fit_fields(zip_bytes):
+    """Field names in the FIT file's per-second records (names only, for coverage)."""
+    try:
+        import fitdecode
+        names = set()
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+            for n in z.namelist():
+                if n.lower().endswith(".fit"):
+                    with fitdecode.FitReader(io.BytesIO(z.read(n))) as fr:
+                        for frame in fr:
+                            if isinstance(frame, fitdecode.FitDataMessage) and frame.name == "record":
+                                names.update(f.name for f in frame.fields)
+        return sorted(names)
+    except Exception as e:
+        return [f"error: {type(e).__name__}"]
 
 
 def archive(api, today):
@@ -314,6 +342,7 @@ def archive(api, today):
                 coverage["sources"].setdefault("raw_fit", []).append(r.status_code)
                 if r.ok and r.content:
                     stats["bytes"] += save_enc(fp, r.content)
+                    coverage.setdefault("fit_record_fields", fit_fields(r.content))
                     stats["fit_new"] += 1
             except Exception as e:
                 coverage["sources"].setdefault("raw_fit", []).append(type(e).__name__)

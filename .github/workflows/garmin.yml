@@ -29,7 +29,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install deps
-        run: pip install --quiet requests cryptography
+        run: pip install --quiet requests cryptography fitdecode
 
       - name: Pull from Garmin Personal API
         env:
