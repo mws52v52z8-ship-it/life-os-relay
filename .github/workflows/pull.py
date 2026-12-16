@@ -22,18 +22,49 @@ FERNET = Fernet(os.environ["ENC_KEY"].encode())
 coverage = {"sources": {}, "fields": {}}
 
 
+TOKEN_CACHE = pathlib.Path("data/token.enc")
+
+
+def _jwt_exp(tok):
+    import base64
+    try:
+        part = tok.split(".")[1]
+        return float(json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))["exp"])
+    except Exception:
+        return time.time() + 20 * 3600
+
+
 def get_token():
+    """Reuse the cached 24-hour bearer token (encrypted in the repo) until it is within
+    2 hours of expiry, so Garmin's token endpoint is called about once a day."""
     key = (os.environ.get("GARMIN_API_KEY") or "").strip()
     if not key:
         sys.exit("GARMIN_API_KEY secret is missing.")
-    r = requests.post(BASE + TOKEN_PATH, timeout=TIMEOUT,
-                      headers={"Accept": "*/*", "Authorization": f"ApiKey {key}"})
+    fp = hashlib.sha256(key.encode()).hexdigest()[:16]
+    if TOKEN_CACHE.exists():
+        try:
+            c = json.loads(FERNET.decrypt(TOKEN_CACHE.read_bytes()))
+            if c.get("key_fp") == fp and c["exp"] - time.time() > 2 * 3600:
+                print("login: cached bearer token")
+                return c["token"]
+        except Exception:
+            pass
+    for attempt in range(3):
+        r = requests.post(BASE + TOKEN_PATH, timeout=TIMEOUT,
+                          headers={"Accept": "*/*", "Authorization": f"ApiKey {key}"})
+        if r.ok or r.status_code in (400, 401, 403):
+            break
+        time.sleep(30 * (attempt + 1))
     if not r.ok:
         sys.exit(f"Token request failed: HTTP {r.status_code}. If 401/403, the key may "
                  "have expired or been deleted: create a new one on Garmin Connect "
                  "(Settings > Personal API Key) and update the GARMIN_API_KEY secret.")
-    print("login: personal API key -> bearer token")
-    return r.text.strip()
+    tok = r.text.strip()
+    TOKEN_CACHE.parent.mkdir(exist_ok=True)
+    TOKEN_CACHE.write_bytes(FERNET.encrypt(json.dumps(
+        {"token": tok, "exp": _jwt_exp(tok), "key_fp": fp}).encode()))
+    print("login: personal API key -> new bearer token")
+    return tok
 
 
 class Client:
