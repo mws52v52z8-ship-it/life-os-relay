@@ -225,6 +225,100 @@ def main():
     (data / "coverage.json").write_text(json.dumps(coverage, indent=1) + "\n")
     print(json.dumps(coverage, indent=1))
     print(f"wrote data/latest.json.enc — {len(out['days'])} days, {len(out['activities'])} activities")
+    try:
+        archive(api, today)
+    except Exception as e:
+        coverage["archive_err"] = f"{type(e).__name__}: {str(e)[:150]}"
+        print("archive failed:", coverage["archive_err"])
+    (data / "coverage.json").write_text(json.dumps(coverage, indent=1) + "\n")
+
+
+def save_enc(path, obj_or_bytes):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = obj_or_bytes if isinstance(obj_or_bytes, bytes) else json.dumps(obj_or_bytes).encode()
+    path.write_bytes(FERNET.encrypt(raw))
+    return len(raw)
+
+
+def archive(api, today):
+    """Full raw archive: everything the Personal API returns, encrypted, for later use.
+
+    data/raw/days/YYYY-MM-DD.json.enc   every daily endpoint for that date (last DAYS days, refreshed each run)
+    data/raw/profile.json.enc           profile settings, HR zones, VO2 max, weight, fitness age
+    data/raw/activities/<id>.json.enc   activity summary + full details + workouts (fetched once)
+    data/raw/fit/<id>.zip.enc           original .FIT file from the watch (fetched once)
+    """
+    root = pathlib.Path("data/raw")
+    stats = {"days": 0, "activities_new": 0, "fit_new": 0, "bytes": 0}
+    start = today - datetime.timedelta(days=DAYS - 1)
+    s_iso, e_iso = start.isoformat(), today.isoformat()
+    rng = {"startDate": s_iso, "endDate": e_iso}
+
+    ranges = {
+        "daily_summaries": api.get("raw_daily_summaries", "/usersummary-service/v2/dailysummaries", rng),
+        "sleep_summaries": api.get("raw_sleep_summaries", "/sleep-service/sleep/dailySleepSummariesByDate", rng),
+        "body_battery": api.get("raw_body_battery", "/wellness-service/wellness/bodyBattery/reports/daily", rng),
+        "stress": api.get("raw_stress", f"/usersummary-service/stats/stress/daily/{s_iso}/{e_iso}"),
+        "steps": api.get("raw_steps", f"/usersummary-service/stats/steps/daily/{s_iso}/{e_iso}"),
+        "hydration": api.get("raw_hydration", f"/usersummary-service/stats/hydration/daily/{s_iso}/{e_iso}"),
+        "hrv_summaries": api.get("raw_hrv_summaries", f"/hrv-service/hrv/daily/{s_iso}/{e_iso}"),
+        "wellness_activity": api.get("raw_wellness_activity",
+                                     f"/wellnessactivity-service/activity/summary/range/{s_iso}/{e_iso}"),
+    }
+    ranged = {k: by_date(v) for k, v in ranges.items()}
+
+    for i in range(DAYS):
+        ds = (today - datetime.timedelta(days=i)).isoformat()
+        day = {k: v.get(ds) for k, v in ranged.items()}
+        day.update({
+            "sleep": api.get("raw_sleep", "/sleep-service/sleep/dailySleep", {"date": ds}),
+            "hrv": api.get("raw_hrv", f"/hrv-service/hrv/{ds}"),
+            "heart_rate": api.get("raw_heart_rate", "/wellness-service/wellness/dailyHeartRate", {"date": ds}),
+            "spo2": api.get("raw_spo2", f"/wellness-service/wellness/daily/spo2acclimation/{ds}"),
+            "food_logs": api.get("raw_food_logs", f"/nutrition-service/food/logs/{ds}"),
+        })
+        stats["bytes"] += save_enc(root / "days" / f"{ds}.json.enc", {"date": ds, **day})
+        stats["days"] += 1
+
+    long_start = (today - datetime.timedelta(days=90)).isoformat()
+    profile = {
+        "settings": api.get("raw_profile", "/userprofile-service/userprofile/settings"),
+        "heart_rate_zones": api.get("raw_hr_zones", "/biometric-service/heartRateZones/v2"),
+        "vo2_max_90d": api.get("raw_vo2max", f"/metrics-service/metrics/maxmet/daily/{long_start}/{e_iso}"),
+        "weight_90d": api.get("raw_weight", f"/weight-service/weight/range/{long_start}/{e_iso}",
+                              {"includeAll": "true"}),
+        "fitness_age": api.get("raw_fitness_age", f"/fitnessage-service/fitnessage/v2/{e_iso}"),
+        "pulled_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    stats["bytes"] += save_enc(root / "profile.json.enc", profile)
+
+    acts = api.get("raw_activities", "/activitylist-service/activities/search/activities",
+                   {"start": 0, "limit": 50,
+                    "startDate": (today - datetime.timedelta(days=DAYS)).isoformat(), "endDate": e_iso})
+    for a in rows(acts):
+        aid = a.get("activityId") if isinstance(a, dict) else None
+        if not aid:
+            continue
+        jp = root / "activities" / f"{aid}.json.enc"
+        if not jp.exists():
+            rec = {"summary": a,
+                   "details": api.get("raw_activity", f"/activity-service/activity/{aid}"),
+                   "workouts": api.get("raw_activity_workouts", f"/activity-service/activity/{aid}/workouts")}
+            stats["bytes"] += save_enc(jp, rec)
+            stats["activities_new"] += 1
+        fp = root / "fit" / f"{aid}.zip.enc"
+        if not fp.exists():
+            try:
+                r = api.s.get(f"{BASE}/download-service/files/activity/{aid}", timeout=60,
+                              headers={"Accept": "application/zip, application/octet-stream, */*"})
+                coverage["sources"].setdefault("raw_fit", []).append(r.status_code)
+                if r.ok and r.content:
+                    stats["bytes"] += save_enc(fp, r.content)
+                    stats["fit_new"] += 1
+            except Exception as e:
+                coverage["sources"].setdefault("raw_fit", []).append(type(e).__name__)
+    coverage["archive"] = stats
+    print("archive:", stats)
 
 
 def write_status(msg):
@@ -232,7 +326,8 @@ def write_status(msg):
     data = pathlib.Path("data"); data.mkdir(exist_ok=True)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (data / "relay_status.txt").write_text(f"{now} {msg}\n" + json.dumps(
-        {"sources": coverage["sources"], "fields": coverage["fields"]}) + "\n")
+        {"sources": coverage["sources"], "fields": coverage["fields"],
+         "archive": coverage.get("archive"), "archive_err": coverage.get("archive_err")}) + "\n")
 
 
 if __name__ == "__main__":
