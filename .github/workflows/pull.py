@@ -9,7 +9,7 @@ It also writes data/coverage.json: for each source, whether the call worked and
 which output fields came back. It holds field names and counts only, never
 values, so it is safe to keep unencrypted and makes gaps easy to spot.
 """
-import datetime, hashlib, io, json, os, pathlib, sys, zipfile
+import datetime, hashlib, time, io, json, os, pathlib, sys, zipfile
 import requests
 from cryptography.fernet import Fernet
 
@@ -43,7 +43,13 @@ class Client:
 
     def get(self, name, path, params=None):
         try:
-            r = self.s.get(BASE + path, params=params, timeout=TIMEOUT)
+            for attempt in range(4):
+                r = self.s.get(BASE + path, params=params, timeout=TIMEOUT)
+                if r.status_code != 429:
+                    break
+                coverage["sources"].setdefault(name, []).append(429)
+                wait = r.headers.get("Retry-After")
+                time.sleep(min(int(wait) if wait and wait.isdigit() else 20 * (attempt + 1), 120))
             coverage["sources"].setdefault(name, []).append(r.status_code)
             if r.status_code == 204 or not r.content:
                 return None
