@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/pull.py'
       - '.github/workflows/garmin.yml'
+      - '.github/workflows/probe_history.py'
 
 permissions:
   contents: write
@@ -35,7 +36,9 @@ jobs:
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
           ENC_KEY: ${{ secrets.ENC_KEY }}
-        run: python .github/workflows/pull.py
+        run: |
+          python .github/workflows/pull.py
+          if [ -f .github/workflows/probe_history.py ] && [ ! -f data/history_probe.json ]; then python .github/workflows/probe_history.py || true; fi
 
       - name: Commit encrypted data
         if: always()
