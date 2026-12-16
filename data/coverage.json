@@ -114,22 +114,6 @@
   "raw_activities": [
    200
   ],
-  "raw_activity": [
-   200,
-   200,
-   200,
-   200,
-   200,
-   200
-  ],
-  "raw_activity_workouts": [
-   200,
-   200,
-   200,
-   200,
-   200,
-   200
-  ],
   "raw_fit": [
    200,
    200,
@@ -464,11 +448,35 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-16T23:08:34Z",
+ "pulled_at_utc": "2026-12-16T23:11:25Z",
+ "fit_record_fields": [
+  "accumulated_power",
+  "activity_type",
+  "cadence",
+  "cycle_length16",
+  "distance",
+  "enhanced_speed",
+  "fractional_cadence",
+  "heart_rate",
+  "power",
+  "stance_time",
+  "stance_time_balance",
+  "stance_time_percent",
+  "step_length",
+  "timestamp",
+  "unknown_134",
+  "unknown_135",
+  "unknown_136",
+  "unknown_137",
+  "unknown_138",
+  "unknown_143",
+  "vertical_oscillation",
+  "vertical_ratio"
+ ],
  "archive": {
   "days": 7,
-  "activities_new": 6,
+  "activities_new": 0,
   "fit_new": 6,
-  "bytes": 544587
+  "bytes": 493957
  }
 }
