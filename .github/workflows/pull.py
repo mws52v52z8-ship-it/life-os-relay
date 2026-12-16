@@ -179,9 +179,20 @@ def main():
     coverage["activities"] = len(out["activities"])
 
     # Field names seen in each raw response, for fixing mappings (no values).
+    def paths(o, pre="", depth=3):
+        if isinstance(o, list):
+            return paths(o[0], pre + "[]", depth) if o and isinstance(o[0], (dict, list)) else []
+        if not isinstance(o, dict) or depth == 0:
+            return []
+        out = []
+        for k, v in o.items():
+            out.append(pre + k)
+            out += paths(v, pre + k + ".", depth - 1)
+        return out
+
     def keys(o):
         r = rows(o)
-        return sorted(r[0].keys())[:80] if r and isinstance(r[0], dict) else []
+        return sorted(set(paths(r[0])))[:200] if r and isinstance(r[0], dict) else []
     coverage["raw_keys"] = {
         "daily_summaries": keys(list(summaries.values())),
         "body_battery": keys(list(battery.values())),
