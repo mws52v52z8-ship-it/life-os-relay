@@ -38,6 +38,7 @@ jobs:
         run: python .github/workflows/pull.py
 
       - name: Commit encrypted data
+        if: always()
         run: |
           git config user.name "life-os-bot"
           git config user.email "life-os-bot@users.noreply.github.com"

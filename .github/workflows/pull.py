@@ -205,5 +205,21 @@ def main():
     print(f"wrote data/latest.json.enc — {len(out['days'])} days, {len(out['activities'])} activities")
 
 
+def write_status(msg):
+    """Plain-text run status (no keys, no health values) so failures are visible in the repo."""
+    data = pathlib.Path("data"); data.mkdir(exist_ok=True)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (data / "relay_status.txt").write_text(f"{now} {msg}\n" + json.dumps(
+        {"sources": coverage["sources"], "fields": coverage["fields"]}) + "\n")
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+        write_status("OK")
+    except SystemExit as e:
+        write_status(f"FAILED: {e.code}")
+        raise
+    except Exception as e:
+        write_status(f"FAILED: {type(e).__name__}: {str(e)[:200]}")
+        raise
