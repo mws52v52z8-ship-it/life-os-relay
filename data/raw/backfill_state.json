@@ -1,12 +1,17 @@
 {
- "next_day": "2024-10-02",
+ "next_day": "2024-09-18",
  "days_done": false,
- "act_offset": 570,
+ "act_offset": 580,
  "acts_done": false,
- "days_saved": 798,
- "days_with_data": 798,
- "acts_saved": 564,
- "fit_saved": 564,
- "last_run_utc": "2026-12-17T15:58:43Z",
- "errors": {}
+ "days_saved": 812,
+ "days_with_data": 812,
+ "acts_saved": 574,
+ "fit_saved": 574,
+ "last_run_utc": "2026-12-17T16:03:05Z",
+ "errors": {
+  "bf_food_logs": [
+   400,
+   "HTTPError"
+  ]
+ }
 }
