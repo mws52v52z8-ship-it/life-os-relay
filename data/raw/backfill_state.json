@@ -1,12 +1,12 @@
 {
- "next_day": "2026-01-21",
+ "next_day": "2026-01-07",
  "days_done": false,
- "act_offset": 230,
+ "act_offset": 240,
  "acts_done": false,
- "days_saved": 322,
- "days_with_data": 322,
- "acts_saved": 224,
- "fit_saved": 224,
- "last_run_utc": "2026-12-17T13:31:56Z",
+ "days_saved": 336,
+ "days_with_data": 336,
+ "acts_saved": 234,
+ "fit_saved": 234,
+ "last_run_utc": "2026-12-17T13:36:11Z",
  "errors": {}
 }
