@@ -1,13 +1,13 @@
 {
- "next_day": "2024-05-29",
+ "next_day": "2024-05-15",
  "days_done": false,
- "act_offset": 660,
+ "act_offset": 670,
  "acts_done": false,
- "days_saved": 924,
- "days_with_data": 924,
- "acts_saved": 654,
- "fit_saved": 654,
- "last_run_utc": "2026-12-17T16:38:00Z",
+ "days_saved": 938,
+ "days_with_data": 938,
+ "acts_saved": 664,
+ "fit_saved": 664,
+ "last_run_utc": "2026-12-17T16:42:30Z",
  "errors": {
   "bf_food_logs": [
    400,
