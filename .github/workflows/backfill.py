@@ -5,9 +5,16 @@ Same encrypted layout as pull.py's archive (data/raw/days, activities, fit).
 State lives in data/raw/backfill_state.json (dates and counts only).
 Runs are throttled because Garmin returns 429 on bursts.
 """
-import datetime, json, pathlib, sys, time
+import datetime, json, pathlib, subprocess, sys, time
 sys.path.insert(0, ".github/workflows")
 import pull
+
+# Separate token cache and archive index from the daily pull, so the two jobs
+# never edit the same file and can run side by side.
+pull.TOKEN_CACHE = pathlib.Path("data/token_backfill.enc")
+pull.INDEX_PATH = pathlib.Path("data/raw/index_backfill.json")
+pull._index = json.loads(pull.INDEX_PATH.read_text()) if pull.INDEX_PATH.exists() else {}
+RUN_SECONDS = 5 * 3600
 
 DAYS_PER_RUN = 14
 ACTS_PER_RUN = 10
@@ -18,11 +25,11 @@ ROOT = pathlib.Path("data/raw")
 
 class Slow(pull.Client):
     def get(self, name, path, params=None):
-        time.sleep(1.5)
+        time.sleep(2)
         return super().get(name, path, params)
 
 
-def main():
+def chunk(api):
     today = datetime.date.today()
     st = json.loads(STATE.read_text()) if STATE.exists() else {
         "next_day": (today - datetime.timedelta(days=pull.DAYS)).isoformat(),
@@ -30,8 +37,7 @@ def main():
         "days_saved": 0, "days_with_data": 0, "acts_saved": 0, "fit_saved": 0}
     if st["days_done"] and st["acts_done"]:
         print("backfill complete; nothing to do")
-        return
-    api = Slow(pull.get_token())
+        return False
 
     if not st["days_done"]:
         end = datetime.date.fromisoformat(st["next_day"])
@@ -72,8 +78,11 @@ def main():
         acts = pull.rows(api.get("bf_activities", "/activitylist-service/activities/search/activities",
                                  {"start": st["act_offset"], "limit": ACTS_PER_RUN}))
         acts = [a for a in acts if isinstance(a, dict) and a.get("activityId")]
+        recent = (today - datetime.timedelta(days=pull.DAYS + 1)).isoformat()
         for a in acts:
             aid = a["activityId"]
+            if (a.get("startTimeLocal") or "")[:10] >= recent:
+                continue  # the daily pull archives recent workouts
             jp = ROOT / "activities" / f"{aid}.json.enc"
             if not jp.exists():
                 pull.save_enc(jp, {"summary": a,
@@ -98,6 +107,30 @@ def main():
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(st, indent=1) + "\n")
     print(json.dumps(st, indent=1))
+    return not (st["days_done"] and st["acts_done"])
+
+
+def commit():
+    subprocess.run(["git", "add", "data/raw", "data/token_backfill.enc"], check=False)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
+        return
+    subprocess.run(["git", "commit", "-q", "-m", "history backfill"], check=False)
+    for _ in range(3):
+        subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
+        if subprocess.run(["git", "push", "-q"]).returncode == 0:
+            return
+        time.sleep(10)
+
+
+def main():
+    t0 = time.time()
+    while time.time() - t0 < RUN_SECONDS:
+        api = Slow(pull.get_token())
+        more = chunk(api)
+        commit()
+        if not more:
+            break
+        time.sleep(30)
 
 
 if __name__ == "__main__":
