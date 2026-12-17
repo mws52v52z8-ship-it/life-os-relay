@@ -1,13 +1,6 @@
 name: Garmin history backfill
 on:
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/backfill.py'
-      - '.github/workflows/backfill.yml'
 
 permissions:
   contents: write
