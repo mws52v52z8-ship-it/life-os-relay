@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   204,
+   200,
    200,
    200,
    200,
@@ -88,13 +88,20 @@
    200
   ],
   "raw_food_logs": [
-   200,
-   200,
-   200,
-   200,
-   200,
-   200,
-   200
+   500,
+   "HTTPError",
+   500,
+   "HTTPError",
+   500,
+   "HTTPError",
+   500,
+   "HTTPError",
+   500,
+   "HTTPError",
+   500,
+   "HTTPError",
+   500,
+   "HTTPError"
   ],
   "raw_profile": [
    200
@@ -123,12 +130,12 @@
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "hrv_last_night": 6,
-  "sleep_h": 6,
-  "deep_h": 6,
-  "rem_h": 6,
-  "awake_h": 6,
-  "sleep_score": 6
+  "hrv_last_night": 7,
+  "sleep_h": 7,
+  "deep_h": 7,
+  "rem_h": 7,
+  "awake_h": 7,
+  "sleep_score": 7
  },
  "activities": 4,
  "raw_keys": {
@@ -440,11 +447,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-19T15:12:27Z",
+ "pulled_at_utc": "2026-12-19T18:09:59Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 20277
+  "bytes": 273413
  }
 }
