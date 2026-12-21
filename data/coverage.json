@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   204,
+   200,
    200,
    200,
    200,
@@ -130,12 +130,12 @@
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "hrv_last_night": 6,
-  "sleep_h": 6,
-  "deep_h": 6,
-  "rem_h": 6,
-  "awake_h": 6,
-  "sleep_score": 6
+  "hrv_last_night": 7,
+  "sleep_h": 7,
+  "deep_h": 7,
+  "rem_h": 7,
+  "awake_h": 7,
+  "sleep_score": 7
  },
  "activities": 3,
  "raw_keys": {
@@ -406,11 +406,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-21T08:10:46Z",
+ "pulled_at_utc": "2026-12-21T19:29:03Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 54006
+  "bytes": 78922
  }
 }
