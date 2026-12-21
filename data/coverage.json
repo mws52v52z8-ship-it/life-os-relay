@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   200,
+   204,
    200,
    200,
    200,
@@ -130,14 +130,14 @@
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "hrv_last_night": 7,
-  "sleep_h": 7,
-  "deep_h": 7,
-  "rem_h": 7,
-  "awake_h": 7,
-  "sleep_score": 7
+  "hrv_last_night": 6,
+  "sleep_h": 6,
+  "deep_h": 6,
+  "rem_h": 6,
+  "awake_h": 6,
+  "sleep_score": 6
  },
- "activities": 4,
+ "activities": 3,
  "raw_keys": {
   "daily_summaries": [
    "bodyBattery",
@@ -171,9 +171,6 @@
    "heartRate.minValue",
    "heartRate.restingValue",
    "hydration",
-   "hydration.consumedInFractionalMl",
-   "hydration.goalInFractionalMl",
-   "hydration.goalInMl",
    "includesActivityData",
    "includesWellnessData",
    "intensityMinutes",
@@ -208,6 +205,7 @@
    "stress.activityDurationInMillis",
    "stress.activityProportion",
    "stress.avgLevel",
+   "stress.highStressDurationInMillis",
    "stress.highStressProportion",
    "stress.lowStressDurationInMillis",
    "stress.lowStressProportion",
@@ -373,6 +371,7 @@
    "manufacturer",
    "maxHR",
    "minActivityLapDuration",
+   "moderateIntensityMinutes",
    "movingDuration",
    "ownerDisplayName",
    "ownerFullName",
@@ -403,14 +402,15 @@
    "totalReps",
    "totalSets",
    "trainingEffectLabel",
+   "vigorousIntensityMinutes",
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-20T18:11:46Z",
+ "pulled_at_utc": "2026-12-21T08:10:46Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 3110
+  "bytes": 54006
  }
 }
