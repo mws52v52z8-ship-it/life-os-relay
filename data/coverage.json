@@ -120,15 +120,6 @@
   ],
   "raw_activities": [
    200
-  ],
-  "raw_activity": [
-   200
-  ],
-  "raw_activity_workouts": [
-   200
-  ],
-  "raw_fit": [
-   200
   ]
  },
  "fields": {
@@ -402,6 +393,7 @@
    "manufacturer",
    "maxHR",
    "minActivityLapDuration",
+   "moderateIntensityMinutes",
    "movingDuration",
    "ownerDisplayName",
    "ownerFullName",
@@ -432,24 +424,15 @@
    "totalReps",
    "totalSets",
    "trainingEffectLabel",
+   "vigorousIntensityMinutes",
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-22T17:15:54Z",
- "fit_record_fields": [
-  "distance",
-  "heart_rate",
-  "timestamp",
-  "unknown_134",
-  "unknown_135",
-  "unknown_136",
-  "unknown_141",
-  "unknown_143"
- ],
+ "pulled_at_utc": "2026-12-22T20:16:11Z",
  "archive": {
   "days": 7,
-  "activities_new": 1,
-  "fit_new": 1,
-  "bytes": 89587
+  "activities_new": 0,
+  "fit_new": 0,
+  "bytes": 37254
  }
 }
