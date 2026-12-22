@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   200,
+   204,
    200,
    200,
    200,
@@ -120,6 +120,15 @@
   ],
   "raw_activities": [
    200
+  ],
+  "raw_activity": [
+   200
+  ],
+  "raw_activity_workouts": [
+   200
+  ],
+  "raw_fit": [
+   200
   ]
  },
  "fields": {
@@ -130,12 +139,12 @@
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "hrv_last_night": 7,
-  "sleep_h": 7,
-  "deep_h": 7,
-  "rem_h": 7,
-  "awake_h": 7,
-  "sleep_score": 7
+  "hrv_last_night": 6,
+  "sleep_h": 6,
+  "deep_h": 6,
+  "rem_h": 6,
+  "awake_h": 6,
+  "sleep_score": 6
  },
  "activities": 3,
  "raw_keys": {
@@ -157,6 +166,11 @@
    "bodyBattery.dynamicFeedbackEvent.eventTimestampGmt",
    "bodyBattery.dynamicFeedbackEvent.feedbackLongType",
    "bodyBattery.dynamicFeedbackEvent.feedbackShortType",
+   "bodyBattery.endOfDayDynamicFeedbackEvent",
+   "bodyBattery.endOfDayDynamicFeedbackEvent.bodyBatteryLevel",
+   "bodyBattery.endOfDayDynamicFeedbackEvent.eventTimestampGmt",
+   "bodyBattery.endOfDayDynamicFeedbackEvent.feedbackLongType",
+   "bodyBattery.endOfDayDynamicFeedbackEvent.feedbackShortType",
    "bodyBattery.featureVersion",
    "bodyBattery.latestValue",
    "bodyBattery.maxValue",
@@ -171,6 +185,9 @@
    "heartRate.minValue",
    "heartRate.restingValue",
    "hydration",
+   "hydration.consumedInFractionalMl",
+   "hydration.goalInFractionalMl",
+   "hydration.goalInMl",
    "includesActivityData",
    "includesWellnessData",
    "intensityMinutes",
@@ -193,6 +210,11 @@
    "movement.steps.value",
    "pulseOx",
    "pulseOx.avgAltitudeInMeters",
+   "pulseOx.avgValue",
+   "pulseOx.latestTimestampGmt",
+   "pulseOx.latestTimestampLocal",
+   "pulseOx.latestValue",
+   "pulseOx.minValue",
    "respiration",
    "respiration.algorithmVersion",
    "respiration.avgValue",
@@ -248,6 +270,11 @@
    "charged",
    "date",
    "drained",
+   "endOfDayBodyBatteryDynamicFeedbackEvent",
+   "endOfDayBodyBatteryDynamicFeedbackEvent.bodyBatteryLevel",
+   "endOfDayBodyBatteryDynamicFeedbackEvent.eventTimestampGmt",
+   "endOfDayBodyBatteryDynamicFeedbackEvent.feedbackLongType",
+   "endOfDayBodyBatteryDynamicFeedbackEvent.feedbackShortType",
    "endTimestampGMT",
    "endTimestampLocal",
    "startTimestampGMT",
@@ -287,6 +314,8 @@
    "autoSleepEndTimestampGMT",
    "autoSleepStartTimestampGMT",
    "averageRespirationValue",
+   "averageSpO2HRSleep",
+   "averageSpO2Value",
    "avgHeartRate",
    "avgSleepStress",
    "awakeCount",
@@ -295,9 +324,11 @@
    "deepSleepSeconds",
    "deviceRemCapable",
    "highestRespirationValue",
+   "highestSpO2Value",
    "id",
    "lightSleepSeconds",
    "lowestRespirationValue",
+   "lowestSpO2Value",
    "napTimeSeconds",
    "nextSleepNeed",
    "remSleepSeconds",
@@ -386,6 +417,13 @@
    "privacy.typeKey",
    "qualifyingDive",
    "splitSummaries",
+   "splitSummaries.[]averageSpeed",
+   "splitSummaries.[]distance",
+   "splitSummaries.[]duration",
+   "splitSummaries.[]maxDistance",
+   "splitSummaries.[]maxDistanceWithPrecision",
+   "splitSummaries.[]noOfSplits",
+   "splitSummaries.[]splitType",
    "sportTypeId",
    "startTimeGMT",
    "startTimeLocal",
@@ -406,11 +444,21 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-21T21:58:08Z",
+ "pulled_at_utc": "2026-12-22T08:16:08Z",
+ "fit_record_fields": [
+  "distance",
+  "heart_rate",
+  "timestamp",
+  "unknown_134",
+  "unknown_135",
+  "unknown_136",
+  "unknown_141",
+  "unknown_143"
+ ],
  "archive": {
   "days": 7,
-  "activities_new": 0,
-  "fit_new": 0,
-  "bytes": 2956
+  "activities_new": 1,
+  "fit_new": 1,
+  "bytes": 69389
  }
 }
