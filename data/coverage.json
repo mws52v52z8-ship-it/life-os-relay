@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   204,
+   200,
    200,
    200,
    200,
@@ -139,14 +139,14 @@
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "hrv_last_night": 6,
-  "sleep_h": 6,
-  "deep_h": 6,
-  "rem_h": 6,
-  "awake_h": 6,
-  "sleep_score": 6
+  "hrv_last_night": 7,
+  "sleep_h": 7,
+  "deep_h": 7,
+  "rem_h": 7,
+  "awake_h": 7,
+  "sleep_score": 7
  },
- "activities": 3,
+ "activities": 4,
  "raw_keys": {
   "daily_summaries": [
    "bodyBattery",
@@ -402,7 +402,6 @@
    "manufacturer",
    "maxHR",
    "minActivityLapDuration",
-   "moderateIntensityMinutes",
    "movingDuration",
    "ownerDisplayName",
    "ownerFullName",
@@ -417,13 +416,6 @@
    "privacy.typeKey",
    "qualifyingDive",
    "splitSummaries",
-   "splitSummaries.[]averageSpeed",
-   "splitSummaries.[]distance",
-   "splitSummaries.[]duration",
-   "splitSummaries.[]maxDistance",
-   "splitSummaries.[]maxDistanceWithPrecision",
-   "splitSummaries.[]noOfSplits",
-   "splitSummaries.[]splitType",
    "sportTypeId",
    "startTimeGMT",
    "startTimeLocal",
@@ -440,11 +432,10 @@
    "totalReps",
    "totalSets",
    "trainingEffectLabel",
-   "vigorousIntensityMinutes",
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-22T08:16:08Z",
+ "pulled_at_utc": "2026-12-22T17:15:54Z",
  "fit_record_fields": [
   "distance",
   "heart_rate",
@@ -459,6 +450,6 @@
   "days": 7,
   "activities_new": 1,
   "fit_new": 1,
-  "bytes": 69389
+  "bytes": 89587
  }
 }
