@@ -113,15 +113,6 @@
   ],
   "raw_activities": [
    200
-  ],
-  "raw_activity": [
-   200
-  ],
-  "raw_activity_workouts": [
-   200
-  ],
-  "raw_fit": [
-   200
   ]
  },
  "fields": {
@@ -427,21 +418,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-24T16:51:51Z",
- "fit_record_fields": [
-  "distance",
-  "heart_rate",
-  "timestamp",
-  "unknown_134",
-  "unknown_135",
-  "unknown_136",
-  "unknown_141",
-  "unknown_143"
- ],
+ "pulled_at_utc": "2026-12-24T19:51:14Z",
  "archive": {
   "days": 7,
-  "activities_new": 1,
-  "fit_new": 1,
-  "bytes": 95930
+  "activities_new": 0,
+  "fit_new": 0,
+  "bytes": 35907
  }
 }
