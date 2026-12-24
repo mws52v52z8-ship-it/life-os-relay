@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   200,
+   204,
    200,
    200,
    200,
@@ -116,21 +116,21 @@
   ]
  },
  "fields": {
-  "steps": 7,
-  "rhr": 7,
-  "stress_avg": 7,
-  "body_battery_high": 7,
-  "body_battery_low": 7,
-  "calories": 7,
-  "intensity_minutes": 7,
-  "hrv_last_night": 7,
-  "sleep_h": 7,
-  "deep_h": 7,
-  "rem_h": 7,
-  "awake_h": 7,
-  "sleep_score": 7
+  "steps": 6,
+  "rhr": 6,
+  "stress_avg": 6,
+  "body_battery_high": 6,
+  "body_battery_low": 6,
+  "calories": 6,
+  "intensity_minutes": 6,
+  "hrv_last_night": 6,
+  "sleep_h": 6,
+  "deep_h": 6,
+  "rem_h": 6,
+  "awake_h": 6,
+  "sleep_score": 6
  },
- "activities": 5,
+ "activities": 4,
  "raw_keys": {
   "daily_summaries": [
    "bodyBattery",
@@ -437,11 +437,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-23T19:50:11Z",
+ "pulled_at_utc": "2026-12-24T08:04:44Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 36932
+  "bytes": 43018
  }
 }
