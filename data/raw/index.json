@@ -61,8 +61,8 @@
 "data/raw/days/2026-12-22.json.enc": "a149b73176d5a3ebdebfeca50904e692eee374194004f42dbebe16fad17231db",
 "data/raw/days/2026-12-23.json.enc": "58e303aa918c8d79c1f856c660b8a3ff25b4aac3f745f2793645369314f6c846",
 "data/raw/days/2026-12-24.json.enc": "faa391fb1011e4606e6af36460694ffdbfce1c614079c58cb356d0653568cc38",
-"data/raw/days/2026-12-25.json.enc": "6a23597a0677cd7552b42e4a394cc5e39b38eace181e287fa1c23891ccff77d3",
-"data/raw/days/2026-12-26.json.enc": "a785fe2746ac05fe496db0e02c9a2ee7f8c0a0f1dee5316a39a11c4df9a77c08",
+"data/raw/days/2026-12-25.json.enc": "75a17c8ef5f2c2d81c426fb01cf856162bab74f1c42f374dea7497b076d2160d",
+"data/raw/days/2026-12-26.json.enc": "fbfa4a50a08b67f15ece726f3c1c03793965be1cfe8bde7bc58c3030ad2e5eee",
 "data/raw/fit/25186560351.zip.enc": "11bf6f3761e0d07e0aa52a5c1556ff1651e8f09dbaecf0bc1b6ce0856827d6ff",
 "data/raw/fit/25200100702.zip.enc": "e628e4be0b1e2c0f8d249eaf8066d269db1348c31d6f327e52a9c89587e04289",
 "data/raw/fit/25200101732.zip.enc": "7bee68b65ef7430a5623060adaf30f79556d05b40fca5c581f559ad864687260",
@@ -88,5 +88,5 @@
 "data/raw/fit/25473965983.zip.enc": "219b6d093234d33adc741cf370d82f778ac9bcf1b8ba0c6215d7b10fc3b3d3a7",
 "data/raw/fit/25485533038.zip.enc": "41150a4b8a862dbd560c0e1f366a478527881cb1b414be071c410666ce08dd1d",
 "data/raw/fit/25494705211.zip.enc": "a9c3dae9f5745f12bee4799bba87eac22a3a103c8348c95dce8d29b0fadab866",
-"data/raw/profile.json.enc": "53359f1e2f278cd9bc35dfcd47b6d8fff93c9f8f692fad5cd73df9995ee81fc9"
+"data/raw/profile.json.enc": "2d99b6b28738cf0741d9efbf60272a20c75a3d2e99852999827a58b70badf6cc"
 }
