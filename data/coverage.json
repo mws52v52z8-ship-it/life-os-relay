@@ -113,6 +113,15 @@
   ],
   "raw_activities": [
    200
+  ],
+  "raw_activity": [
+   200
+  ],
+  "raw_activity_workouts": [
+   200
+  ],
+  "raw_fit": [
+   200
   ]
  },
  "fields": {
@@ -130,7 +139,7 @@
   "awake_h": 7,
   "sleep_score": 7
  },
- "activities": 3,
+ "activities": 4,
  "raw_keys": {
   "daily_summaries": [
    "bodyBattery",
@@ -386,7 +395,6 @@
    "manufacturer",
    "maxHR",
    "minActivityLapDuration",
-   "moderateIntensityMinutes",
    "movingDuration",
    "ownerDisplayName",
    "ownerFullName",
@@ -417,15 +425,24 @@
    "totalReps",
    "totalSets",
    "trainingEffectLabel",
-   "vigorousIntensityMinutes",
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-29T17:33:50Z",
+ "pulled_at_utc": "2026-12-29T21:05:51Z",
+ "fit_record_fields": [
+  "distance",
+  "heart_rate",
+  "timestamp",
+  "unknown_134",
+  "unknown_135",
+  "unknown_136",
+  "unknown_141",
+  "unknown_143"
+ ],
  "archive": {
   "days": 7,
-  "activities_new": 0,
-  "fit_new": 0,
-  "bytes": 71900
+  "activities_new": 1,
+  "fit_new": 1,
+  "bytes": 55982
  }
 }
