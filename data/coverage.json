@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   204,
+   200,
    200,
    200,
    200,
@@ -120,24 +120,33 @@
   ],
   "raw_activities": [
    200
+  ],
+  "raw_activity": [
+   200
+  ],
+  "raw_activity_workouts": [
+   200
+  ],
+  "raw_fit": [
+   200
   ]
  },
  "fields": {
+  "steps": 7,
   "rhr": 7,
   "stress_avg": 7,
   "body_battery_high": 7,
   "body_battery_low": 7,
   "calories": 7,
   "intensity_minutes": 7,
-  "steps": 6,
-  "hrv_last_night": 6,
-  "sleep_h": 6,
-  "deep_h": 6,
-  "rem_h": 6,
-  "awake_h": 6,
-  "sleep_score": 6
+  "hrv_last_night": 7,
+  "sleep_h": 7,
+  "deep_h": 7,
+  "rem_h": 7,
+  "awake_h": 7,
+  "sleep_score": 7
  },
- "activities": 3,
+ "activities": 4,
  "raw_keys": {
   "daily_summaries": [
    "bodyBattery",
@@ -344,7 +353,6 @@
    "userProfilePK"
   ],
   "activity": [
-   "activeSets",
    "activityId",
    "activityName",
    "activityTrainingLoad",
@@ -359,7 +367,13 @@
    "anaerobicTrainingEffectMessage",
    "autoCalcCalories",
    "averageHR",
+   "averageRunningCadenceInStepsPerMinute",
    "averageSpeed",
+   "avgGroundContactTime",
+   "avgPower",
+   "avgStrideLength",
+   "avgVerticalOscillation",
+   "avgVerticalRatio",
    "beginTimestamp",
    "bmrCalories",
    "calories",
@@ -391,10 +405,14 @@
    "lapCount",
    "manualActivity",
    "manufacturer",
+   "maxDoubleCadence",
    "maxHR",
+   "maxPower",
+   "maxRunningCadenceInStepsPerMinute",
+   "maxSpeed",
    "minActivityLapDuration",
-   "moderateIntensityMinutes",
    "movingDuration",
+   "normPower",
    "ownerDisplayName",
    "ownerFullName",
    "ownerId",
@@ -402,37 +420,65 @@
    "ownerProfileImageUrlMedium",
    "ownerProfileImageUrlSmall",
    "parent",
+   "powerTimeInZone_1",
+   "powerTimeInZone_2",
+   "powerTimeInZone_3",
+   "powerTimeInZone_4",
+   "powerTimeInZone_5",
    "pr",
    "privacy",
    "privacy.typeId",
    "privacy.typeKey",
    "qualifyingDive",
    "splitSummaries",
+   "splitSummaries.[]averageSpeed",
+   "splitSummaries.[]avgStepFrequency",
+   "splitSummaries.[]distance",
+   "splitSummaries.[]duration",
+   "splitSummaries.[]maxDistance",
+   "splitSummaries.[]maxDistanceWithPrecision",
+   "splitSummaries.[]maxSpeed",
+   "splitSummaries.[]noOfSplits",
+   "splitSummaries.[]splitType",
    "sportTypeId",
    "startTimeGMT",
    "startTimeLocal",
    "steps",
    "summarizedDiveInfo",
    "summarizedDiveInfo.summarizedDiveGases",
-   "summarizedExerciseSets",
-   "summarizedExerciseSets.[]category",
-   "summarizedExerciseSets.[]duration",
-   "summarizedExerciseSets.[]maxWeight",
-   "summarizedExerciseSets.[]reps",
-   "summarizedExerciseSets.[]sets",
-   "summarizedExerciseSets.[]volume",
-   "totalReps",
-   "totalSets",
    "trainingEffectLabel",
-   "vigorousIntensityMinutes",
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2026-12-30T08:51:24Z",
+ "pulled_at_utc": "2026-12-30T17:19:02Z",
+ "fit_record_fields": [
+  "accumulated_power",
+  "activity_type",
+  "cadence",
+  "cycle_length16",
+  "distance",
+  "enhanced_speed",
+  "fractional_cadence",
+  "heart_rate",
+  "power",
+  "stance_time",
+  "stance_time_balance",
+  "stance_time_percent",
+  "step_length",
+  "timestamp",
+  "unknown_134",
+  "unknown_135",
+  "unknown_136",
+  "unknown_137",
+  "unknown_138",
+  "unknown_143",
+  "vertical_oscillation",
+  "vertical_ratio"
+ ],
  "archive": {
   "days": 7,
-  "activities_new": 0,
-  "fit_new": 0,
-  "bytes": 257143
+  "activities_new": 1,
+  "fit_new": 1,
+  "bytes": 149689
  }
 }
