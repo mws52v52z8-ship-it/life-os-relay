@@ -61,7 +61,7 @@
    200
   ],
   "raw_hrv": [
-   204,
+   200,
    200,
    200,
    200,
@@ -440,11 +440,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2027-01-01T09:04:34Z",
+ "pulled_at_utc": "2027-01-01T17:45:32Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 45247
+  "bytes": 8600
  }
 }
