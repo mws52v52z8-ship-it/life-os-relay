@@ -440,11 +440,11 @@
    "waterEstimated"
   ]
  },
- "pulled_at_utc": "2027-01-01T17:45:32Z",
+ "pulled_at_utc": "2027-01-01T21:12:05Z",
  "archive": {
   "days": 7,
   "activities_new": 0,
   "fit_new": 0,
-  "bytes": 8600
+  "bytes": 2956
  }
 }
